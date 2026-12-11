@@ -18,9 +18,12 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit;
 }
 
-// Prepare email
+// Strip line breaks so user input can't inject extra mail headers
+$subject = str_replace(["\r", "\n"], ' ', $subject);
+
+// Prepare email (send as our own address so SPF/DMARC pass)
 $to = 'info@ahservers.net';
-$headers = "From: $email\r\n";
+$headers = "From: AH Servers Contact Form <info@ahservers.net>\r\n";
 $headers .= "Reply-To: $email\r\n";
 $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
 
