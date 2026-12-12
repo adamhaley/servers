@@ -13,8 +13,9 @@ use function Laravel\Prompts\password;
 use function Laravel\Prompts\text;
 
 /**
- * Lets a user into the admin panel, creating the user first (asking for a name and password) if
- * nobody has that email yet. The admin flag can't be set from a form.
+ * Lets a user into the admin panel, creating the user first if nobody has that email yet. The
+ * admin then signs in with the Google account of that email; only local development asks for a
+ * password too, for its break-glass password login. The admin flag can't be set from a form.
  */
 #[Signature('app:make-user-admin {email : The admin\'s email}')]
 #[Description('Create an admin user, or let an existing user into the admin panel')]
@@ -29,12 +30,12 @@ class MakeUserAdminCommand extends Command
         if (! $user->exists) {
             $user->fill([
                 'name' => text('Name', required: true),
-                'password' => password('Password', required: true, validate: ['min:12']),
+                'password' => app()->isLocal() ? password('Password', required: true, validate: ['min:12']) : null,
             ]);
         }
 
         $user->forceFill(['is_admin' => true])->save();
-        $this->info("{$email} can now sign in at ".url('/admin').'.');
+        $this->info("{$email} can now sign in with Google at ".url('/admin').'.');
 
         return self::SUCCESS;
     }

@@ -21,7 +21,7 @@ use PrismCms\Contracts\HasAdminRole;
  * future signup form can never set it.
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'google_id'])]
 class User extends Authenticatable implements FilamentUser, HasAdminRole
 {
     /** @use HasFactory<UserFactory> */
