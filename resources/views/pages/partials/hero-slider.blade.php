@@ -1,13 +1,21 @@
 {{--
-    The home page's rotating hero: one slide per entry in `hero_slides`, as on the old static site.
-    As there, a spinner covers it until the first slide's photo has loaded, then the photo fades in.
+    The home page's rotating hero: one slide per entry in `hero_slides`, as on the old static site,
+    with its loading spinner and first-slide fade-in copied exactly from there.
 --}}
-<section class="hero hero-slider is-loading" aria-roledescription="carousel" aria-label="Highlights" aria-busy="true">
-    <div class="hero-loader" aria-hidden="true"><div class="spinner"></div></div>
-    <noscript><style>.hero-slider.is-loading .hero-loader { display: none; } .hero-slider.is-loading .hero-slide.is-active { opacity: 1; }</style></noscript>
+@php
+    $heroImageUrls = config('prism.models.page')::query()
+        ->where('is_published', true)
+        ->whereNotNull('hero_image')
+        ->pluck('hero_image')
+        ->prepend($page->hero_slides[0]['image'])
+        ->map(fn (string $image): string => Storage::disk('public')->url($image));
+@endphp
+<section class="hero hero-slider" aria-roledescription="carousel" aria-label="Highlights">
+    <div class="loading-overlay" aria-hidden="true"><div class="spinner"></div></div>
+    <noscript><style>.loading-overlay { display: none; }</style></noscript>
     @foreach ($page->hero_slides as $index => $slide)
         <div @class(['hero-slide', 'is-active' => $index === 0])
-             style="background-image: url('{{ Storage::disk('public')->url($slide['image']) }}')"
+             style="--slide-image: url('{{ Storage::disk('public')->url($slide['image']) }}')"
              aria-roledescription="slide" aria-label="{{ $index + 1 }} of {{ count($page->hero_slides) }}"
              @if ($index !== 0) aria-hidden="true" @endif>
             <div class="container hero-text">
@@ -27,22 +35,28 @@
     @endforeach
     <script>
         (() => {
-            const hero = document.currentScript.closest('.hero-slider');
-            const photo = new Image();
-            let revealed = false;
-            const reveal = () => {
-                if (revealed) {
-                    return;
-                }
-                revealed = true;
-                hero.classList.replace('is-loading', 'is-revealing');
-                hero.removeAttribute('aria-busy');
-                setTimeout(() => hero.classList.remove('is-revealing'), 2000);
-            };
+            // The old site's overlay sat below its 150px nav; this header's height varies, so measure it.
+            const overlay = document.currentScript.closest('.hero-slider').querySelector('.loading-overlay');
+            overlay.style.top = document.querySelector('.site-header').offsetHeight + 'px';
 
-            photo.onload = photo.onerror = reveal;
-            photo.src = @js(Storage::disk('public')->url($page->hero_slides[0]['image']));
-            setTimeout(reveal, 8000);
+            // As on the old site: once the page has loaded, preload every hero image (the subpages'
+            // too, so they show at once), and fade the spinner out when the first slide's has loaded.
+            window.addEventListener('load', () => {
+                const heroImages = @js($heroImageUrls);
+                const removeOverlay = () => {
+                    overlay.classList.add('fade-out');
+                    setTimeout(() => overlay.remove(), 500);
+                };
+
+                heroImages.forEach((src, index) => {
+                    const img = new Image();
+                    if (index === 0) {
+                        // onerror too, so a missing image can't leave the page covered.
+                        img.onload = img.onerror = removeOverlay;
+                    }
+                    img.src = src;
+                });
+            });
         })();
     </script>
     @if (count($page->hero_slides) > 1)
