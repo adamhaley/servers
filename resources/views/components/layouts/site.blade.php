@@ -51,28 +51,43 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            @if ($settings->contact_email || $settings->phone || $settings->address)
-                <address class="contact-details">
-                    @if ($settings->contact_email)
-                        <a href="mailto:{{ $settings->contact_email }}">{{ $settings->contact_email }}</a>
-                    @endif
-                    @if ($settings->phone)
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a>
-                    @endif
-                    @if ($settings->address)
-                        <span>{!! nl2br(e($settings->address)) !!}</span>
-                    @endif
-                </address>
-            @endif
-            @if ($settings->socialLinks->isNotEmpty())
-                <ul class="social-links">
-                    @foreach ($settings->socialLinks as $link)
-                        <li><a href="{{ $link->url }}" rel="me noopener" target="_blank">{{ $link->platform->getLabel() }}</a></li>
+            <div class="footer-column">
+                <h2>Quick Links</h2>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    @foreach ($navPages as $navPage)
+                        <li><a href="{{ $navPage->url() }}">{{ $navPage->title }}</a></li>
                     @endforeach
                 </ul>
+            </div>
+            @if ($settings->contact_email || $settings->phone || $settings->address)
+                <div class="footer-column">
+                    <h2>Contact Us</h2>
+                    <address class="contact-details">
+                        @if ($settings->phone)
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a>
+                        @endif
+                        @if ($settings->contact_email)
+                            <a href="mailto:{{ $settings->contact_email }}">{{ $settings->contact_email }}</a>
+                        @endif
+                        @if ($settings->address)
+                            <span>{!! nl2br(e($settings->address)) !!}</span>
+                        @endif
+                    </address>
+                </div>
             @endif
-            <p class="copyright">&copy; {{ now()->year }} {{ config('app.name') }}</p>
+            @if ($settings->socialLinks->isNotEmpty())
+                <div class="footer-column">
+                    <h2>Connect With Us</h2>
+                    <ul class="social-links">
+                        @foreach ($settings->socialLinks as $link)
+                            <li><a href="{{ $link->url }}" rel="me noopener" target="_blank">{{ $link->platform->getLabel() }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         </div>
+        <p class="container copyright">&copy; {{ now()->year }} {{ config('app.name') }}. All rights reserved.</p>
     </footer>
 </body>
 </html>

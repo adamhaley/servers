@@ -1,4 +1,4 @@
-<section @class(['hero', 'has-image' => $page->hero_image, 'hero-photo' => $photo ?? false])>
+<section @class(['hero', 'has-image' => $page->hero_image])>
     <div class="container hero-inner">
         <div class="hero-text">
             <h1>{{ $page->hero_heading ?: $page->title }}</h1>

@@ -1,6 +1,6 @@
 <?php
 
-use PrismCms\Models\Page;
+use App\Models\Page;
 use PrismCms\Models\SiteSetting;
 
 return [

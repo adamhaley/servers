@@ -6,15 +6,16 @@ namespace Database\Seeders;
 
 use App\Enums\PageTemplate;
 use App\Models\Package;
+use App\Models\Page;
 use Illuminate\Database\Seeder;
-use PrismCms\Models\Page;
+use Illuminate\Support\Facades\Storage;
 use PrismCms\Models\SiteSetting;
 
 /**
  * The content of the old static ahservers.net (legacy-static/), for a fresh database: the
- * hosting packages, the four pages and the contact details. Safe to run again: it fills the
- * placeholder home page `prism:install` creates and never overwrites anything edited since.
- * Real content changes are made in the admin.
+ * hosting packages, the four pages (with the home page's hero slides) and the contact details.
+ * Safe to run again: it fills the placeholder home page `prism:install` creates and never
+ * overwrites anything edited since. Real content changes are made in the admin.
  */
 class DatabaseSeeder extends Seeder
 {
@@ -23,6 +24,14 @@ class DatabaseSeeder extends Seeder
         ['name' => 'Starter', 'price_cents' => 499, 'features' => ['1 Website', '10GB SSD Storage', 'Unmetered Bandwidth', 'Free SSL Certificate', '24/7 Support']],
         ['name' => 'Entree', 'price_cents' => 1499, 'features' => ['Unlimited Websites', '50GB SSD Storage', 'Unmetered Bandwidth', 'Free SSL Certificate', 'Priority Support']],
         ['name' => 'Buffet', 'price_cents' => 2499, 'features' => ['Unlimited Websites', '200GB SSD Storage', 'Unmetered Bandwidth', 'Free SSL Certificate', 'Dedicated Support']],
+    ];
+
+    /** @var list<array{heading: string, text: string, image: string}> */
+    private const array HeroSlides = [
+        ['heading' => 'Premium Web Hosting Solutions', 'text' => 'Fast, secure, and reliable hosting for your business. Get started today with our flexible hosting plans.', 'image' => 'hero-server-room.jpg'],
+        ['heading' => 'Enterprise-Grade Infrastructure', 'text' => 'Built on cutting-edge technology to ensure maximum performance and reliability for your applications.', 'image' => 'hero-networking.jpg'],
+        ['heading' => 'Developer-Friendly Hosting', 'text' => 'Advanced tools and features to help you deploy and scale your applications with ease.', 'image' => 'hero-code.jpg'],
+        ['heading' => '24/7 Expert Support', 'text' => 'Our dedicated team is always here to help you succeed with your hosting needs.', 'image' => 'hero-server-guy.jpg'],
     ];
 
     private const string ServicesBody = <<<'MARKDOWN'
@@ -147,6 +156,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->seedHomePage();
+        $this->seedHeroSlides();
 
         foreach ([
             ['slug' => 'services', 'title' => 'Services', 'template' => PageTemplate::Standard, 'hero_heading' => 'Our Hosting Services and More', 'hero_subheading' => 'Discover the perfect hosting solution for your business', 'body' => self::ServicesBody],
@@ -176,5 +186,25 @@ class DatabaseSeeder extends Seeder
             'hero_subheading' => 'Fast, secure, and reliable hosting for your business. Get started today with our flexible hosting plans.',
             'body' => '[[pricing]]',
         ])->save();
+    }
+
+    /**
+     * The old site's four hero slides, with their images copied to the public disk, on a home
+     * page that has none.
+     */
+    private function seedHeroSlides(): void
+    {
+        $home = Page::query()->where('template', PageTemplate::Home)->sole();
+
+        if ($home->hero_slides) {
+            return;
+        }
+
+        $home->update(['hero_slides' => array_map(function (array $slide): array {
+            $path = 'pages/'.$slide['image'];
+            Storage::disk('public')->put($path, file_get_contents(database_path('seeders/images/'.$slide['image'])));
+
+            return [...$slide, 'image' => $path, 'button_label' => 'View Plans', 'button_url' => '#pricing'];
+        }, self::HeroSlides)]);
     }
 }

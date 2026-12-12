@@ -7,6 +7,7 @@ namespace Tests\Database;
 use Database\Seeders\DatabaseSeeder;
 use Generator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,6 +23,7 @@ class SeederTest extends TestCase
     {
         parent::setUp();
 
+        Storage::fake('public');
         $this->seed(DatabaseSeeder::class);
     }
 
@@ -29,6 +31,7 @@ class SeederTest extends TestCase
     public static function pageProvider(): Generator
     {
         yield 'home with the pricing cards' => ['/', 'Entree'];
+        yield 'home with the hero slides' => ['/', 'Developer-Friendly Hosting'];
         yield 'services' => ['/services/', 'Custom Programming'];
         yield 'about' => ['/about/', 'Pomona computer show'];
         yield 'contact with the form' => ['/contact/', 'name="message"'];
