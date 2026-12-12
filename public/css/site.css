@@ -120,15 +120,34 @@ main > section { padding-block: var(--space-xl); }
 .hero-dots { position: absolute; bottom: var(--space-m); left: 50%; translate: -50% 0; display: flex; gap: var(--space-s); }
 .hero-dot { width: 0.75rem; height: 0.75rem; padding: 0; border: 2px solid var(--accent-ink); border-radius: 50%; background: transparent; cursor: pointer; transition: transform 0.3s, background 0.3s; }
 .hero-dot.is-active { background: var(--accent-ink); transform: scale(1.2); }
-@media (prefers-reduced-motion: reduce) { .hero-slide { transition: none; } }
+/* The spinner over the hero until the first photo has loaded, then a slow fade-in (as on the static site). */
+.hero-loader { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: var(--ground); opacity: 0; visibility: hidden; transition: opacity 0.5s ease-out, visibility 0.5s; }
+.hero-slider.is-loading .hero-loader { opacity: 1; visibility: visible; }
+.hero-slider.is-loading .hero-slide.is-active { opacity: 0; }
+.hero-slider.is-revealing .hero-slide { transition-duration: 2s; }
+.spinner { width: 50px; height: 50px; border: 5px solid var(--ground-raised); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 48rem) { :root { --logo-height: 6rem; } .header-inner { justify-content: center; } .footer-inner { text-align: center; } }
 
 /* Inner pages: a short banner, over the page's hero image when it has one. */
 .hero:not(.hero-slider) { padding-block: var(--space-l); }
 .hero:not(.hero-slider) h1 { font-size: clamp(2rem, 1.6rem + 1.5vw, 2.5rem); }
-.hero.has-image { position: relative; background-size: cover; background-position: center; }
-.hero.has-image::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(0 48 100 / 0.6), rgb(0 32 84 / 0.7)); }
-.hero.has-image .hero-text { position: relative; }
+.hero.has-image { position: relative; overflow: hidden; background: rgb(0 32 84); }
+.hero-photo { position: absolute; inset: 0; background-size: cover; background-position: center; animation: fade-in 2s ease-in-out both; }
+.hero.has-image::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(0 48 100 / 0.6), rgb(0 32 84 / 0.7)); }
+.hero.has-image .hero-text { position: relative; z-index: 2; }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* A cross-fade between pages, where the browser supports it. */
+@view-transition { navigation: auto; }
+
+/* Calmer for visitors who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide, .hero-loader { transition: none; }
+    .hero-photo { animation: none; }
+    .spinner { animation-duration: 3s; }
+    @view-transition { navigation: none; }
+}
 
 /* Inner page bodies (Page::panelledBodyHtml) and the contact page: white panels holding grey feature boxes. */
 .prose-panels { max-width: none; }
