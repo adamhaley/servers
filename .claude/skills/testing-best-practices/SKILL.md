@@ -28,8 +28,6 @@ Read this section before you write a test.
 - Exercise declarations through behavior instead of repeating their text.
 - Leave framework behavior to framework tests. Testing project configuration is not testing the framework. A constrained relationship, cast, scope, or validation rule belongs to this project.
 - Keep every test that can detect a distinct defect. When two tests detect the same defect, trim the higher-layer test to one case and report the duplication. Do not delete an existing test.
-- Write a feature test first. Write a unit test only for logic that does not use the framework.
-- Write a feature test for every behavior reachable through a request. Real-browser tests require `laravel/dusk` and a browser download, neither of which this project installs. Mention the package only if the user asks for a real-browser test.
 - Use the test tools that the project installs. Add a new test dependency, plugin, or browser only after the user asks for it.
 
 ## How to apply

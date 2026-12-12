@@ -1,3 +1,27 @@
+# AH Servers (ahservers.net)
+
+The ahservers.net site and client hub. The plan is in the second brain:
+`llm-wiki/wiki/projects/ahservers/plans/2026-11-04.md` (client hub with Software Factory
+onboarding first; hosting signup and billing last).
+
+- **Site:** a Prism CMS app (conventions in the Boost guidelines below). Pages, navigation and
+  contact details are CMS content; `DatabaseSeeder` holds the content ported from the old static
+  site, which stays in `legacy-static/` for reference only (it is not served).
+- **Client hub:** custom Laravel beside Prism, in the same admin panel at `/admin`: clients
+  (`User`), their `Project`s (with the Software Factory switch) and hosting `Package`s, which
+  feed the `[[pricing]]` body token.
+- **Admin:** only users with `is_admin`, which forms can't set. Create a user with
+  `php artisan make:filament-user`, then `php artisan app:make-user-admin {email}`.
+- **Contact form:** prism-cms-leads. Leads are classified when `ANTHROPIC_API_KEY` is set and
+  emailed to Site settings' contact email; the classifier runs on the queue.
+- **Run locally:** Herd at https://ahservers.test, MySQL database `servers`;
+  `php artisan migrate && php artisan db:seed`.
+- **Tests:** MySQL (`phpunit.xml`: 127.0.0.1, root, no password, database `servers_test`).
+- **Deploy:** `.scripts/deploy.sh` over SSH from `.github/workflows/deploy.yml`, manual only
+  until v1. The root `.htaccess` sends every request into `public/`, as on ahmedia.ai.
+
+===
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
@@ -104,6 +128,16 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - The application is served by Laravel Herd at `https?://[kebab-case-project-dir].test`. Use the `get-absolute-url` tool to generate valid URLs. Never run commands to serve the site. It is always available.
 - Use the `herd` CLI to manage services, PHP versions, and sites (e.g. `herd sites`, `herd services:start <service>`, `herd php:list`). Run `herd list` to discover all available commands.
 
+=== tests rules ===
+
+# Test Enforcement
+
+- Add or update tests for behavior and logic changes when a test provides meaningful regression coverage.
+- Pure copy, styling, and layout-only changes do not require new or updated tests.
+- When test coverage applies, run the affected tests and ensure they pass.
+- Test the changed behavior and its important failure modes, but do not add tests beyond them.
+- Read the `testing-best-practices` skill before writing tests.
+
 === laravel/core rules ===
 
 # Do Things the Laravel Way
@@ -128,7 +162,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 - When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
 - Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
-- When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
 
 === pint/core rules ===
 

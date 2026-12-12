@@ -1,0 +1,24 @@
+# DirectAdmin (this box, version 1.711) only supports a custom docroot for
+# subdomains, not the account's primary domain -- so ahservers.net's docroot
+# stays public_html (this directory, the full app checkout) instead of
+# public_html/public like it would with a real docroot override. This file
+# transparently rewrites every request into public/ before Laravel (or
+# Apache's own static-file serving) ever sees the original path, so
+# app/, .env, vendor/, etc. are never directly reachable even though they
+# technically sit under the web-facing directory.
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Strip trailing slashes here rather than leaving it to Laravel's rule in
+    # public/.htaccess: by then the path has been rewritten to /public/...,
+    # so that rule would redirect visitors to /public/approach.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} ^(.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
