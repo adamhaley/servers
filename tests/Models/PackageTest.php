@@ -19,7 +19,8 @@ class PackageTest extends TestCase
     #[Test]
     #[TestWith([499, '$4.99'])]
     #[TestWith([2499, '$24.99'])]
-    #[TestWith([10000, '$100.00'])]
+    #[TestWith([500, '$5'])]
+    #[TestWith([10000, '$100'])]
     public function it_formats_its_monthly_price(int $cents, string $expected): void
     {
         $this->assertSame($expected, Package::factory()->make(['price_cents' => $cents])->formattedPrice());

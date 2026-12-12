@@ -21,9 +21,9 @@ class DatabaseSeeder extends Seeder
 {
     /** @var list<array{name: string, price_cents: int, features: list<string>}> */
     private const array Packages = [
-        ['name' => 'Starter', 'price_cents' => 499, 'features' => ['1 Website', '10GB SSD Storage', 'Unmetered Bandwidth', 'Free SSL Certificate', '24/7 Support']],
-        ['name' => 'Entree', 'price_cents' => 1499, 'features' => ['Unlimited Websites', '50GB SSD Storage', 'Unmetered Bandwidth', 'Free SSL Certificate', 'Priority Support']],
-        ['name' => 'Buffet', 'price_cents' => 2499, 'features' => ['Unlimited Websites', '200GB SSD Storage', 'Unmetered Bandwidth', 'Free SSL Certificate', 'Dedicated Support']],
+        ['name' => 'Starter', 'price_cents' => 500, 'features' => ['1 Website', '10GB SSD Storage', 'Unmetered Bandwidth', 'Free SSL Certificate', '24/7 Support']],
+        ['name' => 'Entree', 'price_cents' => 1500, 'features' => ['Unlimited Websites', '50GB SSD Storage', 'Unmetered Bandwidth', 'Free SSL Certificate', 'Priority Support']],
+        ['name' => 'Buffet', 'price_cents' => 2500, 'features' => ['Unlimited Websites', '200GB SSD Storage', 'Unmetered Bandwidth', 'Free SSL Certificate', 'Dedicated Support']],
     ];
 
     /** @var list<array{heading: string, text: string, image: string}> */

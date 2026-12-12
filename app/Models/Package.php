@@ -32,10 +32,10 @@ class Package extends Model
         $query->where('is_active', true)->orderBy('sort_order');
     }
 
-    /** The monthly price as shown on the cards, such as `$4.99`. */
+    /** The monthly price as shown on the cards, such as `$4.99`, or `$5` for whole dollars. */
     public function formattedPrice(): string
     {
-        return '$'.number_format($this->price_cents / 100, 2);
+        return '$'.number_format($this->price_cents / 100, $this->price_cents % 100 === 0 ? 0 : 2);
     }
 
     /** @return array<string, string> */

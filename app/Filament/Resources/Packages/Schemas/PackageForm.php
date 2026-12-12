@@ -21,7 +21,7 @@ class PackageForm
                     ->required(),
                 TextInput::make('price_cents')
                     ->label('Monthly price, in cents')
-                    ->helperText('499 shows as $4.99/mo.')
+                    ->helperText('500 shows as $5/mo, 499 as $4.99/mo.')
                     ->integer()
                     ->minValue(0)
                     ->required(),
