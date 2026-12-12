@@ -4,14 +4,14 @@
         @if ($page->circle_image)
             <img class="circle-image" src="{{ Storage::disk('public')->url($page->circle_image) }}" alt="{{ $page->circle_image_alt }}">
         @endif
-        <div class="prose">
+        <div @class(['prose', 'prose-panels' => $panelled ?? false])>
             @if ($page->section_eyebrow)
                 <p class="eyebrow">{{ $page->section_eyebrow }}</p>
             @endif
             @if ($page->section_heading)
                 <h2>{{ $page->section_heading }}</h2>
             @endif
-            {{ $page->bodyHtml() }}
+            {{ ($panelled ?? false) ? $page->panelledBodyHtml() : $page->bodyHtml() }}
             @if ($page->bullets)
                 <ul class="bullets">
                     @foreach ($page->bullets as $bullet)

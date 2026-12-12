@@ -8,6 +8,9 @@
         ->orderBy('sort_order')
         ->get();
     $isHome = $page->template->isHome();
+    $servicesPage = $navPages->firstWhere('slug', 'services');
+    /** The footer's Services column: each anchor is the slug of a section heading on the services page. */
+    $serviceLinks = ['Web Hosting' => 'web-hosting-solutions', 'Domain Name Registration' => 'domain-name-registration', 'Web Design' => 'web-design-services', 'Custom Programming' => 'custom-programming'];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -36,6 +39,7 @@
             <a class="site-name" href="/" @if ($isHome) aria-current="page" @endif><img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}" width="800" height="281"></a>
             @if ($navPages->isNotEmpty())
                 <nav class="site-nav" aria-label="Main">
+                    <a href="/" @if ($isHome) aria-current="page" @endif>Home</a>
                     @foreach ($navPages as $navPage)
                         <a href="{{ $navPage->nav_anchor ? ($isHome ? '' : '/').'#'.ltrim($navPage->nav_anchor, '#') : $navPage->url() }}"
                            @if ($navPage->is($page)) aria-current="page" @endif>{{ $navPage->title }}</a>
@@ -60,15 +64,25 @@
                     @endforeach
                 </ul>
             </div>
+            @if ($servicesPage)
+                <div class="footer-column">
+                    <h2>Services</h2>
+                    <ul>
+                        @foreach ($serviceLinks as $label => $anchor)
+                            <li><a href="{{ $servicesPage->url() }}#{{ $anchor }}">{{ $label }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             @if ($settings->contact_email || $settings->phone || $settings->address)
                 <div class="footer-column">
                     <h2>Contact Us</h2>
                     <address class="contact-details">
                         @if ($settings->phone)
-                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a>
+                            <span>Phone: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a></span>
                         @endif
                         @if ($settings->contact_email)
-                            <a href="mailto:{{ $settings->contact_email }}">{{ $settings->contact_email }}</a>
+                            <span>Email: <a href="mailto:{{ $settings->contact_email }}">{{ $settings->contact_email }}</a></span>
                         @endif
                         @if ($settings->address)
                             <span>{!! nl2br(e($settings->address)) !!}</span>

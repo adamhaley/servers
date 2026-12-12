@@ -36,7 +36,8 @@ enum PageTemplate: string implements PageTemplateContract
             self::Home => [PageSection::Hero, PageSection::Content, PageSection::Buttons, PageSection::CallToAction],
             self::Standard => [PageSection::Hero, PageSection::HeroImage, PageSection::Content, PageSection::Bullets, PageSection::Buttons, PageSection::CircleImage, PageSection::CallToAction],
             self::Service => [PageSection::Hero, PageSection::HeroImage, PageSection::Content, PageSection::Bullets, PageSection::Buttons, PageSection::Card, PageSection::CallToAction],
-            self::Contact, self::Faq => [PageSection::Hero, PageSection::Content],
+            self::Contact => [PageSection::Hero, PageSection::HeroImage, PageSection::Content],
+            self::Faq => [PageSection::Hero, PageSection::Content],
         };
     }
 

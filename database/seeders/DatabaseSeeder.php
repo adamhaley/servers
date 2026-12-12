@@ -91,13 +91,26 @@ class DatabaseSeeder extends Seeder
 
         ## Additional Features
 
-        - **Free SSL Certificates:** secure your website with free SSL certificates, protecting your visitors' data and improving SEO rankings.
-        - **Daily Backups:** automatic daily backups ensure your data is always safe and can be restored with a single click.
-        - **24/7 Support:** our expert support team is available around the clock to help you with any issues or questions.
-        - **99.9% Uptime:** we guarantee 99.9% uptime for your website with our reliable infrastructure and monitoring.
+        ### Free SSL Certificates
+
+        Secure your website with free SSL certificates, protecting your visitors' data and improving SEO rankings.
+
+        ### Daily Backups
+
+        Automatic daily backups ensure your data is always safe and can be restored with a single click.
+
+        ### 24/7 Support
+
+        Our expert support team is available around the clock to help you with any issues or questions.
+
+        ### 99.9% Uptime
+
+        We guarantee 99.9% uptime for your website with our reliable infrastructure and monitoring.
         MARKDOWN;
 
     private const string AboutBody = <<<'MARKDOWN'
+        ## About
+
         AHServers.net was founded by Adam Haley, who has always had a fascination with how things work. In 1998, he built his first computer using parts he picked up at the Pomona computer show, an early sign of the curiosity and hands-on dedication that would define his career.
 
         By 2001, Adam had assembled his first rack server running Linux, which hosted 30 client websites. That humble setup laid the foundation for what would eventually become AHServers.net.
@@ -129,11 +142,10 @@ class DatabaseSeeder extends Seeder
         MARKDOWN;
 
     private const string ContactBody = <<<'MARKDOWN'
-        ## Hours of Operation
+        ### Hours of Operation
 
-        Monday to Friday: 9:00 AM to 6:00 PM Pacific. Technical support: 24/7.
-
-        Customer support and sales inquiries both reach us at the email and phone below.
+        Monday to Friday: 9:00 AM to 6:00 PM Pacific\
+        Technical support: 24/7
         MARKDOWN;
 
     public function run(): void
@@ -159,14 +171,13 @@ class DatabaseSeeder extends Seeder
         $this->seedHeroSlides();
 
         foreach ([
-            ['slug' => 'services', 'title' => 'Services', 'template' => PageTemplate::Standard, 'hero_heading' => 'Our Hosting Services and More', 'hero_subheading' => 'Discover the perfect hosting solution for your business', 'body' => self::ServicesBody],
-            ['slug' => 'about', 'title' => 'About', 'template' => PageTemplate::Standard, 'hero_heading' => 'About AH Servers.net', 'hero_subheading' => 'Your Trusted Hosting Partner', 'body' => self::AboutBody],
-            ['slug' => 'contact', 'title' => 'Contact', 'template' => PageTemplate::Contact, 'hero_heading' => 'Contact Us', 'hero_subheading' => 'Get in touch with our team', 'body' => self::ContactBody],
+            ['slug' => 'services', 'title' => 'Services', 'template' => PageTemplate::Standard, 'hero_heading' => 'Our Hosting Services and More', 'hero_subheading' => 'Discover the perfect hosting solution for your business', 'body' => self::ServicesBody, 'hero_image' => 'hero-networking.jpg'],
+            ['slug' => 'about', 'title' => 'About', 'template' => PageTemplate::Standard, 'hero_heading' => 'About AH Servers.net', 'hero_subheading' => 'Your Trusted Hosting Partner', 'body' => self::AboutBody, 'hero_image' => 'hero-server-room.jpg'],
+            ['slug' => 'contact', 'title' => 'Contact', 'template' => PageTemplate::Contact, 'hero_heading' => 'Contact Us', 'hero_subheading' => 'Get in touch with our team', 'body' => self::ContactBody, 'hero_image' => 'hero-code.jpg'],
         ] as $sortOrder => $page) {
-            Page::query()->firstOrCreate(
-                ['parent_id' => null, 'slug' => $page['slug']],
-                [...$page, 'sort_order' => $sortOrder, 'is_published' => true, 'show_in_nav' => true],
-            );
+            if (Page::query()->whereNull('parent_id')->where('slug', $page['slug'])->doesntExist()) {
+                Page::query()->create([...$page, 'hero_image' => $this->storeImage($page['hero_image']), 'sort_order' => $sortOrder, 'is_published' => true, 'show_in_nav' => true]);
+            }
         }
     }
 
@@ -200,11 +211,20 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        $home->update(['hero_slides' => array_map(function (array $slide): array {
-            $path = 'pages/'.$slide['image'];
-            Storage::disk('public')->put($path, file_get_contents(database_path('seeders/images/'.$slide['image'])));
+        $home->update(['hero_slides' => array_map(fn (array $slide): array => [
+            ...$slide,
+            'image' => $this->storeImage($slide['image']),
+            'button_label' => 'View Plans',
+            'button_url' => '#pricing',
+        ], self::HeroSlides)]);
+    }
 
-            return [...$slide, 'image' => $path, 'button_label' => 'View Plans', 'button_url' => '#pricing'];
-        }, self::HeroSlides)]);
+    /** Copies one of the old site's images to the public disk, returning its path there. */
+    private function storeImage(string $image): string
+    {
+        $path = 'pages/'.$image;
+        Storage::disk('public')->put($path, file_get_contents(database_path('seeders/images/'.$image)));
+
+        return $path;
     }
 }
