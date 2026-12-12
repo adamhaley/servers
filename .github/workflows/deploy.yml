@@ -1,16 +1,17 @@
 name: Deploy
 
-# Manual only during the Laravel rebuild. Restore for v1 with:
-#   push:
-#     branches: [ main ]
+# Every push to main deploys; it can also be run by hand from the Actions tab.
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Deploy secrets live in this environment, which only main may use, so
-    # workflows pushed on other branches (e.g. agent/**) can't read them.
+    # Meant to hold the deploy secrets, restricted to main so workflows on
+    # other branches can't read them. Not set up yet: HOST, USERNAME and
+    # SSHKEY are still repository secrets.
     environment: production
     steps:
       - uses: actions/checkout@v4
