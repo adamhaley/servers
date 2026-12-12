@@ -9,26 +9,32 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+use function Laravel\Prompts\password;
+use function Laravel\Prompts\text;
+
 /**
- * Lets a user into the admin panel. Create the user first with `make:filament-user`; the admin
- * flag can't be set from a form.
+ * Lets a user into the admin panel, creating the user first (asking for a name and password) if
+ * nobody has that email yet. The admin flag can't be set from a form.
  */
-#[Signature('app:make-user-admin {email : The email of an existing user}')]
-#[Description('Let an existing user into the admin panel')]
+#[Signature('app:make-user-admin {email : The admin\'s email}')]
+#[Description('Create an admin user, or let an existing user into the admin panel')]
 class MakeUserAdminCommand extends Command
 {
     public function handle(): int
     {
-        $user = User::query()->where('email', $this->argument('email'))->first();
+        $email = (string) $this->argument('email');
 
-        if ($user === null) {
-            $this->error("No user has the email {$this->argument('email')}.");
+        $user = User::query()->firstOrNew(['email' => $email]);
 
-            return self::FAILURE;
+        if (! $user->exists) {
+            $user->fill([
+                'name' => text('Name', required: true),
+                'password' => password('Password', required: true, validate: ['min:12']),
+            ]);
         }
 
         $user->forceFill(['is_admin' => true])->save();
-        $this->info("{$user->email} can now use the admin panel.");
+        $this->info("{$email} can now sign in at ".url('/admin').'.');
 
         return self::SUCCESS;
     }
