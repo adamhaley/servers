@@ -1,0 +1,26 @@
+{
+    "agents": [
+        "claude_code",
+        "codex",
+        "cursor",
+        "junie"
+    ],
+    "cloud": false,
+    "guidelines": true,
+    "mcp": true,
+    "nightwatch": false,
+    "packages": [
+        "filament/filament",
+        "adamhaley/prism-cms-core",
+        "adamhaley/prism-cms-leads"
+    ],
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "ai-sdk-development",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "tailwindcss-development",
+        "filament-development"
+    ]
+}
