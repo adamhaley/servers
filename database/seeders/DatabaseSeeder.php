@@ -162,7 +162,7 @@ class DatabaseSeeder extends Seeder
         if ($settings->contact_email === null) {
             $settings->update([
                 'contact_email' => 'info@ahservers.net',
-                'phone' => '(818) 253-9331',
+                'phone' => '(765) 307-5537',
                 'address' => "10153 1/2 Riverside Dr. #516\nToluca Lake, CA 91602",
             ]);
         }
