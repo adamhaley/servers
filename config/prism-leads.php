@@ -21,7 +21,7 @@ return [
     | A sentence or two about the business, for the classifier: what it offers and who it serves,
     | so it can tell a real enquiry from spam. Without it the classifier knows only the app name.
     */
-    'business' => null,
+    'business' => 'AH Servers (ahservers.net) is a small web hosting company in Toluca Lake, California, run by Adam Haley. It sells shared hosting plans and also offers web design, domain registration help and custom programming to individuals and small businesses.',
 
     'classifier' => [
         // The class that classifies leads: the AI classifier below, or a site's own class

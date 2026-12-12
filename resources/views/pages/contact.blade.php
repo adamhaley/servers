@@ -1,6 +1,11 @@
 @php($settings = config('prism.models.site_setting')::current())
 <x-layouts.site :page="$page">
     @include('pages.partials.hero')
+    <section class="contact-form-section">
+        <div class="container">
+            <x-prism-leads::contact-form id="contact" button="Send message" />
+        </div>
+    </section>
     @include('pages.partials.content')
     @if ($settings->contact_email || $settings->phone)
         <section class="contact-options">
