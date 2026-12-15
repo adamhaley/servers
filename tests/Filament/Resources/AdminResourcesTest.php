@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Filament\Resources;
 
+use App\Enums\OnboardingStepStatus;
 use App\Filament\Resources\Packages\PackageResource;
 use App\Filament\Resources\Projects\Pages\CreateProject;
 use App\Filament\Resources\Projects\Pages\EditProject;
 use App\Filament\Resources\Projects\ProjectResource;
+use App\Filament\Resources\Projects\RelationManagers\OnboardingStepsRelationManager;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Package;
 use App\Models\Project;
@@ -106,5 +108,34 @@ class AdminResourcesTest extends TestCase
             ->fillForm(['factorySettings.preview_port' => 8401])
             ->call('save')
             ->assertHasFormErrors(['factorySettings.preview_port' => 'unique']);
+    }
+
+    #[Test]
+    public function it_queues_a_failed_setup_step_to_run_again(): void
+    {
+        $project = Project::factory()->create(['factory_enabled' => true]);
+        $step = $project->onboardingSteps()->firstOrFail();
+        $step->update(['status' => OnboardingStepStatus::Failed, 'note' => 'Permission denied']);
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(OnboardingStepsRelationManager::class, ['ownerRecord' => $project, 'pageClass' => EditProject::class])
+            ->assertSee('Permission denied')
+            ->callTableAction('runAgain', $step);
+
+        $this->assertSame(OnboardingStepStatus::Pending, $step->refresh()->status);
+    }
+
+    #[Test]
+    public function it_refuses_a_preview_email_that_is_not_an_email(): void
+    {
+        $project = Project::factory()->create(['factory_enabled' => true]);
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(EditProject::class, ['record' => $project->id])
+            ->fillForm(['factorySettings.preview_emails' => ["client@example.com\nRequire all granted"]])
+            ->call('save')
+            ->assertHasFormErrors();
+
+        $this->assertSame([], $project->factorySettings->refresh()->preview_emails);
     }
 }
