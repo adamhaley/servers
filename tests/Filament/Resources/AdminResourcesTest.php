@@ -6,6 +6,7 @@ namespace Tests\Filament\Resources;
 
 use App\Filament\Resources\Packages\PackageResource;
 use App\Filament\Resources\Projects\Pages\CreateProject;
+use App\Filament\Resources\Projects\Pages\EditProject;
 use App\Filament\Resources\Projects\ProjectResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Package;
@@ -75,5 +76,35 @@ class AdminResourcesTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas('projects', ['user_id' => $client->id, 'slug' => 'monkmagazine', 'factory_enabled' => true]);
+    }
+
+    #[Test]
+    public function it_saves_a_projects_factory_settings_unchanged_apart_from_the_edit(): void
+    {
+        $project = Project::factory()->create(['factory_enabled' => true]);
+        $before = $project->factorySettings->refresh();
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(EditProject::class, ['record' => $project->id])
+            ->fillForm(['factorySettings.planner_notes' => 'Plan whole passes.'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $after = $project->factorySettings()->sole();
+        $this->assertSame('Plan whole passes.', $after->planner_notes);
+        $this->assertEquals($before->except(['planner_notes', 'updated_at']), $after->except(['planner_notes', 'updated_at']));
+    }
+
+    #[Test]
+    public function it_refuses_a_preview_port_another_project_uses(): void
+    {
+        Project::factory()->create(['factory_enabled' => true]);
+        $project = Project::factory()->create(['factory_enabled' => true]);
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(EditProject::class, ['record' => $project->id])
+            ->fillForm(['factorySettings.preview_port' => 8401])
+            ->call('save')
+            ->assertHasFormErrors(['factorySettings.preview_port' => 'unique']);
     }
 }
