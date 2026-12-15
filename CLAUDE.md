@@ -14,6 +14,10 @@ onboarding first; hosting signup and billing last).
   `factory_enabled` is switched on. The agent worker (`agent-supervisor`) reads every enabled
   project from `GET /api/factory/projects` with `FACTORY_API_TOKEN`; the response keeps the
   shape of its `projects/*.toml`, which `app:import-factory-projects` imports.
+- **Onboarding:** switching a project on queues its `OnboardingStep`s. The agent worker polls
+  `GET /api/factory/onboarding`, does each step and reports it back (agent-supervisor's
+  `deploy/onboard/onboard.py`); this app never logs in to the worker. Changing preview access,
+  address or port, or the switch, queues the steps that depend on it.
 - **Admin:** only users with `is_admin`, which forms can't set. Create a user with
   `php artisan make:filament-user`, then `php artisan app:make-user-admin {email}`.
 - **Contact form:** prism-cms-leads. Leads are classified when `ANTHROPIC_API_KEY` is set and

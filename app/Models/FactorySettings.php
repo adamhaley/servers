@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\OnboardingStepType;
 use Database\Factories\FactorySettingsFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,19 @@ class FactorySettings extends Model
         return $this->belongsTo(Project::class);
     }
 
+    protected static function booted(): void
+    {
+        static::updated(function (FactorySettings $settings): void {
+            if ($settings->wasChanged(['preview_url', 'preview_port'])) {
+                $settings->project->queueOnboarding(OnboardingStepType::PreviewSite, OnboardingStepType::Preview);
+            }
+
+            if ($settings->wasChanged('preview_emails')) {
+                $settings->project->queueOnboarding(OnboardingStepType::PreviewAccess);
+            }
+        });
+    }
+
     public static function nextPreviewPort(): int
     {
         $highest = self::query()->max('preview_port');
@@ -43,6 +57,7 @@ class FactorySettings extends Model
             'cleanup' => 'array',
             'acceptance_prefixes' => 'array',
             'mcp_servers' => 'array',
+            'preview_emails' => 'array',
             'preview_port' => 'integer',
             'design_enabled' => 'boolean',
         ];
