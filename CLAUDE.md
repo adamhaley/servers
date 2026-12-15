@@ -10,6 +10,10 @@ onboarding first; hosting signup and billing last).
 - **Client hub:** custom Laravel beside Prism, in the same admin panel at `/admin`: clients
   (`User`), their `Project`s (with the Software Factory switch) and hosting `Package`s, which
   feed the `[[pricing]]` body token.
+- **Software Factory:** a project's `FactorySettings` start from its stack's defaults when
+  `factory_enabled` is switched on. The agent worker (`agent-supervisor`) reads every enabled
+  project from `GET /api/factory/projects` with `FACTORY_API_TOKEN`; the response keeps the
+  shape of its `projects/*.toml`, which `app:import-factory-projects` imports.
 - **Admin:** only users with `is_admin`, which forms can't set. Create a user with
   `php artisan make:filament-user`, then `php artisan app:make-user-admin {email}`.
 - **Contact form:** prism-cms-leads. Leads are classified when `ANTHROPIC_API_KEY` is set and

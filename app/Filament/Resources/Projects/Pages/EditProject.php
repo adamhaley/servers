@@ -16,4 +16,10 @@ class EditProject extends EditRecord
             DeleteAction::make(),
         ];
     }
+
+    /** Reloads the page, which shows the factory settings once the switch has created them. */
+    protected function getRedirectUrl(): string
+    {
+        return ProjectResource::getUrl('edit', ['record' => $this->getRecord()]);
+    }
 }
