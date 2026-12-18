@@ -9,6 +9,7 @@ use App\Models\Package;
 use App\Models\Page;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
+use PrismCms\Auth\BreakGlassAdminSeeder;
 use PrismCms\Models\SiteSetting;
 
 /**
@@ -150,6 +151,8 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        $this->call(BreakGlassAdminSeeder::class);
+
         foreach (self::Packages as $sortOrder => $package) {
             Package::query()->firstOrCreate(
                 ['slug' => strtolower($package['name'])],
@@ -176,7 +179,7 @@ class DatabaseSeeder extends Seeder
             ['slug' => 'contact', 'title' => 'Contact', 'template' => PageTemplate::Contact, 'hero_heading' => 'Contact Us', 'hero_subheading' => 'Get in touch with our team', 'body' => self::ContactBody, 'hero_image' => 'hero-code.jpg'],
         ] as $sortOrder => $page) {
             if (Page::query()->whereNull('parent_id')->where('slug', $page['slug'])->doesntExist()) {
-                Page::query()->create([...$page, 'hero_image' => $this->storeImage($page['hero_image']), 'sort_order' => $sortOrder, 'is_published' => true, 'show_in_nav' => true]);
+                Page::query()->create([...$page, 'hero_image' => $this->storeImage($page['hero_image']), 'sort_order' => $sortOrder + 1, 'is_published' => true, 'show_in_nav' => true]);
             }
         }
     }
@@ -193,6 +196,8 @@ class DatabaseSeeder extends Seeder
         $home->fill([
             'title' => 'Home',
             'is_published' => true,
+            'show_in_nav' => true,
+            'sort_order' => 0,
             'hero_heading' => 'Premium Web Hosting Solutions',
             'hero_subheading' => 'Fast, secure, and reliable hosting for your business. Get started today with our flexible hosting plans.',
             'body' => '[[pricing]]',

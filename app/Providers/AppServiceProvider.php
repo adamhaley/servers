@@ -4,12 +4,9 @@ namespace App\Providers;
 
 use App\Enums\PageTemplate;
 use App\Models\Package;
-use App\Policies\AuthorizedEmailPolicy;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use PrismCms\Body\TokenRegistry;
-use PrismCms\Models\AuthorizedEmail;
 use PrismCms\Models\Page;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,7 +25,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerBodyTokens();
-        Gate::policy(AuthorizedEmail::class, AuthorizedEmailPolicy::class);
     }
 
     /**
