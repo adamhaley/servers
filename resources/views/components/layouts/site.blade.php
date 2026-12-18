@@ -103,5 +103,6 @@
         </div>
         <p class="container copyright">&copy; {{ now()->year }} {{ config('app.name') }}. All rights reserved.</p>
     </footer>
+    <x-prism::back-to-top />
 </body>
 </html>
