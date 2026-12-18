@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use App\Filament\Pages\Auth\Login;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -31,9 +30,6 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->plugin(PrismCmsPlugin::make())
             ->plugin(PrismLeadsPlugin::make())
-            // After the plugins: Prism's plugin sets its own sign-in page, and this site keeps its
-            // Google sign-in for admins marked is_admin.
-            ->login(Login::class)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([Dashboard::class])

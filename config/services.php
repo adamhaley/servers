@@ -35,12 +35,10 @@ return [
         ],
     ],
 
+    // Admin sign-in with Google (Prism CMS): register https://{host}/prism/auth/google/callback.
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        // Socialite needs this key. A path resolves against the current request's host, so the
-        // round trip stays on the domain it started on.
-        'redirect' => '/auth/google/callback',
     ],
 
 ];

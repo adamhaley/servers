@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use PrismCms\Models\AuthorizedEmail;
 
 /**
  * @extends Factory<User>
@@ -38,9 +39,9 @@ class UserFactory extends Factory
      */
     public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'is_admin' => true,
-        ]);
+        return $this->afterCreating(function (User $user): void {
+            AuthorizedEmail::factory()->admin()->create(['email' => $user->email]);
+        });
     }
 
     /**

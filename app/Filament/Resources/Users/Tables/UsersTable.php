@@ -2,12 +2,13 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Models\User;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use PrismCms\Enums\UserRole;
 
 class UsersTable
 {
@@ -23,9 +24,9 @@ class UsersTable
                 TextColumn::make('projects_count')
                     ->counts('projects')
                     ->label('Projects'),
-                IconColumn::make('is_admin')
-                    ->label('Admin')
-                    ->boolean(),
+                TextColumn::make('role')
+                    ->state(fn (User $record): ?UserRole => $record->prismRole())
+                    ->badge(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

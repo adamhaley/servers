@@ -9,6 +9,7 @@ use App\Models\Package;
 use App\Models\Page;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
+use PrismCms\Auth\BreakGlassAdminSeeder;
 use PrismCms\Models\SiteSetting;
 
 /**
@@ -150,6 +151,8 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        $this->call(BreakGlassAdminSeeder::class);
+
         foreach (self::Packages as $sortOrder => $package) {
             Package::query()->firstOrCreate(
                 ['slug' => strtolower($package['name'])],
