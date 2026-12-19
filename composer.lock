@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "adamhaley/prism-cms-core",
-            "version": "v0.16.1",
+            "version": "v0.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/adamhaley/prism-cms-core.git",
-                "reference": "4770211e7dba808136707e1e4b22d9f58abc1921"
+                "reference": "92a0c283f03d19611aeb10e69854285dcedaacb7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/adamhaley/prism-cms-core/zipball/4770211e7dba808136707e1e4b22d9f58abc1921",
-                "reference": "4770211e7dba808136707e1e4b22d9f58abc1921",
+                "url": "https://api.github.com/repos/adamhaley/prism-cms-core/zipball/92a0c283f03d19611aeb10e69854285dcedaacb7",
+                "reference": "92a0c283f03d19611aeb10e69854285dcedaacb7",
                 "shasum": ""
             },
             "require": {
@@ -63,9 +63,9 @@
             ],
             "support": {
                 "issues": "https://github.com/adamhaley/prism-cms-core/issues",
-                "source": "https://github.com/adamhaley/prism-cms-core/tree/v0.16.1"
+                "source": "https://github.com/adamhaley/prism-cms-core/tree/v0.17.0"
             },
-            "time": "2026-12-19T00:51:40+00:00"
+            "time": "2026-12-19T16:31:18+00:00"
         },
         {
             "name": "adamhaley/prism-cms-leads",
